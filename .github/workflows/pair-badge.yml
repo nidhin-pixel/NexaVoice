@@ -29,7 +29,7 @@ jobs:
             git checkout -b $BRANCH
             echo "Pair commit $i - $(date)" >> pair.txt
             git add pair.txt
-            git commit -m "Co-authored commit $i" -m "Co-authored-by: USERNAME <ID+USERNAME@://github.com>"
+            git commit -m "Co-authored commit $i" -m "Co-authored-by: USERNAME <ID+USERNAME@:nid119two4na-debug>"
             git push origin $BRANCH
             
             PR_URL=$(gh pr create --title "Pair PR $i" --body "Co-authored PR" --base main --head $BRANCH)
