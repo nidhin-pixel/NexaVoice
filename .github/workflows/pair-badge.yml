@@ -1,0 +1,40 @@
+name: Earn Pair Extraordinaire
+
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: 'Number of PRs (1 for Default, 10 for Bronze)'
+        required: true
+        default: '1'
+
+jobs:
+  pair-badge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure Git
+        run: |
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor }}@://github.com"
+
+      - name: Create and Merge Co-authored PRs
+        env:
+          GH_TOKEN: ${{ secrets.MY_PAT }}
+        run: |
+          for i in $(seq 1 ${{ github.event.inputs.runs }}); do
+            BRANCH="pair-pr-$RANDOM-$i"
+            git checkout -b $BRANCH
+            echo "Pair commit $i - $(date)" >> pair.txt
+            git add pair.txt
+            git commit -m "Co-authored commit $i" -m "Co-authored-by: USERNAME <ID+USERNAME@://github.com>"
+            git push origin $BRANCH
+            
+            PR_URL=$(gh pr create --title "Pair PR $i" --body "Co-authored PR" --base main --head $BRANCH)
+            gh pr merge "$PR_URL" --merge --delete-branch
+            git checkout main
+            git pull origin main
+            sleep 2
+          done
